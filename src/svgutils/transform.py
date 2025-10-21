@@ -292,7 +292,7 @@ class SVGFigure(object):
             All elements of the figure without the ``<svg>`` tag.
         """
         if "class" in self.root.attrib:
-            attrib = {"class": self.root.attrib["class"]}
+            pass
         else:
             attrib = None
         return GroupElement(self.root.getchildren(), attrib=attrib)
