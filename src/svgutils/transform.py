@@ -216,13 +216,13 @@ class GroupElement(FigureElement):
     """
 
     def __init__(self, element_list, attrib=None):
-        new_group = etree.Element(SVG + "g", attrib=attrib)
         for e in element_list:
             if isinstance(e, FigureElement):
                 new_group.append(e.root)
             else:
                 new_group.append(e)
         self.root = new_group
+        new_group = etree.Element(SVG + "g", attrib=attrib)
 
 
 class SVGFigure(object):
