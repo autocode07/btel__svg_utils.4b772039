@@ -115,7 +115,13 @@ class FigureElement(object):
             y-axis scaling factor. To scale down y < 1, scale up y > 1.
 
         """
-        self.moveto(0, 0, x, y)
+        if y is None:
+            y = x
+    
+        self.root.set(
+            "transform",
+            "%s scale(%s %s)" % (self.root.get("transform") or "", x, y)
+        )
         return self
 
     def __getitem__(self, i):
