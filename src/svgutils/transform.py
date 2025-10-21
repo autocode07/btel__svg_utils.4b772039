@@ -17,9 +17,57 @@ NSMAP = {None: SVG_NAMESPACE, "xlink": XLINK_NAMESPACE}
 class FigureElement(object):
     """Base class representing single figure element"""
 
+    def skew_x(self, x):
+        """Skew element along the x-axis by the given angle.
+
+        Parameters
+        ----------
+        x : float
+            x-axis skew angle in degrees
+        """
+        self.root.set(
+            "transform", "%s skewX(%f)" % (self.root.get("transform") or "", x)
+        )
+        return self
+
+    def __getitem__(self, i):
+        return FigureElement(self.root.getchildren()[i])
+
+    def copy(self):
+        """Make a copy of the element"""
+        return deepcopy(self.root)
+
     def __init__(self, xml_element, defs=None):
 
         self.root = xml_element
+
+    def skew_y(self, y):
+        """Skew element along the y-axis by the given angle.
+
+        Parameters
+        ----------
+        y : float
+            y-axis skew angle in degrees
+        """
+        self.root.set(
+            "transform", "%s skewY(%f)" % (self.root.get("transform") or "", y)
+        )
+        return self
+
+    def find_id(self, element_id):
+        """Find element by its id.
+
+        Parameters
+        ----------
+        element_id : str
+            ID of the element to find
+
+        Returns
+        -------
+        FigureElement
+            one of the children element with the given ID."""
+        find = etree.XPath("//*[@id=$id]")
+        return FigureElement(find(self.root, id=element_id)[0])
 
     def moveto(self, x, y, scale_x=1, scale_y=None):
         """Move and scale element.
@@ -42,22 +90,6 @@ class FigureElement(object):
             % (x, y, scale_x, scale_y, self.root.get("transform") or ""),
         )
 
-    def rotate(self, angle, x=0, y=0):
-        """Rotate element by given angle around given pivot.
-
-        Parameters
-        ----------
-        angle : float
-            rotation angle in degrees
-        x, y : float
-            pivot coordinates in user coordinate system (defaults to top-left
-            corner of the figure)
-        """
-        self.root.set(
-            "transform",
-            "%s rotate(%f %f %f)" % (self.root.get("transform") or "", angle, x, y),
-        )
-
     def skew(self, x=0, y=0):
         """Skew the element by x and y degrees
         Convenience function which calls skew_x and skew_y
@@ -76,31 +108,25 @@ class FigureElement(object):
 
         return self
 
-    def skew_x(self, x):
-        """Skew element along the x-axis by the given angle.
+    def rotate(self, angle, x=0, y=0):
+        """Rotate element by given angle around given pivot.
 
         Parameters
         ----------
-        x : float
-            x-axis skew angle in degrees
+        angle : float
+            rotation angle in degrees
+        x, y : float
+            pivot coordinates in user coordinate system (defaults to top-left
+            corner of the figure)
         """
         self.root.set(
-            "transform", "%s skewX(%f)" % (self.root.get("transform") or "", x)
+            "transform",
+            "%s rotate(%f %f %f)" % (self.root.get("transform") or "", angle, x, y),
         )
-        return self
 
-    def skew_y(self, y):
-        """Skew element along the y-axis by the given angle.
-
-        Parameters
-        ----------
-        y : float
-            y-axis skew angle in degrees
-        """
-        self.root.set(
-            "transform", "%s skewY(%f)" % (self.root.get("transform") or "", y)
-        )
-        return self
+    def tostr(self):
+        """String representation of the element"""
+        return etree.tostring(self.root, pretty_print=True)
 
     def scale(self, x=0, y=None):
         """Scale element separately across the two axes x and y.
@@ -117,32 +143,6 @@ class FigureElement(object):
         """
         self.moveto(0, 0, x, y)
         return self
-
-    def __getitem__(self, i):
-        return FigureElement(self.root.getchildren()[i])
-
-    def copy(self):
-        """Make a copy of the element"""
-        return deepcopy(self.root)
-
-    def tostr(self):
-        """String representation of the element"""
-        return etree.tostring(self.root, pretty_print=True)
-
-    def find_id(self, element_id):
-        """Find element by its id.
-
-        Parameters
-        ----------
-        element_id : str
-            ID of the element to find
-
-        Returns
-        -------
-        FigureElement
-            one of the children element with the given ID."""
-        find = etree.XPath("//*[@id=$id]")
-        return FigureElement(find(self.root, id=element_id)[0])
 
 
 class TextElement(FigureElement):
