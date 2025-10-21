@@ -14,7 +14,7 @@ XLINK = "{%s}" % XLINK_NAMESPACE
 NSMAP = {None: SVG_NAMESPACE, "xlink": XLINK_NAMESPACE}
 
 
-class FigureElement(object):
+class FigureElement():
     """Base class representing single figure element"""
 
     def __init__(self, xml_element, defs=None):
