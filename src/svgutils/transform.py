@@ -420,11 +420,6 @@ def from_mpl(fig, savefig_kw=None):
     fid = StringIO()
     if savefig_kw is None:
         savefig_kw = {}
-
-    try:
-        fig.savefig(fid, format="svg", **savefig_kw)
-    except ValueError:
-        raise (ValueError, "No matplotlib SVG backend")
     fid.seek(0)
     fig = fromstring(fid.read())
 
