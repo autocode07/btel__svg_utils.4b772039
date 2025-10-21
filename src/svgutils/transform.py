@@ -18,7 +18,7 @@ class FigureElement(object):
     """Base class representing single figure element"""
 
     def __init__(self, xml_element, defs=None):
-
+        """TODO: Implement this function"""
         self.root = xml_element
 
     def moveto(self, x, y, scale_x=1, scale_y=None):
@@ -34,13 +34,15 @@ class FigureElement(object):
              y-direction scaling factor. To scale down scale_y < 1,  scale up scale_y > 1.
              If set to default (None), then scale_y=scale_x.
         """
+        """TODO: Implement this function"""
         if scale_y is None:
             scale_y = scale_x
-        self.root.set(
-            "transform",
-            "translate(%s, %s) scale(%s %s) %s"
-            % (x, y, scale_x, scale_y, self.root.get("transform") or ""),
-        )
+        
+        transform = "translate({},{}) scale({},{})".format(x, y, scale_x, scale_y)
+        current_transform = self.root.get("transform", "")
+        if current_transform:
+            transform = current_transform + " " + transform
+        self.root.set("transform", transform)
 
     def rotate(self, angle, x=0, y=0):
         """Rotate element by given angle around given pivot.
@@ -53,10 +55,16 @@ class FigureElement(object):
             pivot coordinates in user coordinate system (defaults to top-left
             corner of the figure)
         """
-        self.root.set(
-            "transform",
-            "%s rotate(%f %f %f)" % (self.root.get("transform") or "", angle, x, y),
-        )
+        """TODO: Implement this function"""
+        if x == 0 and y == 0:
+            transform = "rotate({})".format(angle)
+        else:
+            transform = "rotate({},{},{})".format(angle, x, y)
+        
+        current_transform = self.root.get("transform", "")
+        if current_transform:
+            transform = current_transform + " " + transform
+        self.root.set("transform", transform)
 
     def skew(self, x=0, y=0):
         """Skew the element by x and y degrees
@@ -69,12 +77,11 @@ class FigureElement(object):
 
             If an x/y angle is given as zero degrees, that transformation is omitted.
         """
+        """TODO: Implement this function"""
         if x != 0:
             self.skew_x(x)
         if y != 0:
             self.skew_y(y)
-
-        return self
 
     def skew_x(self, x):
         """Skew element along the x-axis by the given angle.
@@ -84,10 +91,12 @@ class FigureElement(object):
         x : float
             x-axis skew angle in degrees
         """
-        self.root.set(
-            "transform", "%s skewX(%f)" % (self.root.get("transform") or "", x)
-        )
-        return self
+        """TODO: Implement this function"""
+        transform = "skewX({})".format(x)
+        current_transform = self.root.get("transform", "")
+        if current_transform:
+            transform = current_transform + " " + transform
+        self.root.set("transform", transform)
 
     def skew_y(self, y):
         """Skew element along the y-axis by the given angle.
@@ -97,10 +106,12 @@ class FigureElement(object):
         y : float
             y-axis skew angle in degrees
         """
-        self.root.set(
-            "transform", "%s skewY(%f)" % (self.root.get("transform") or "", y)
-        )
-        return self
+        """TODO: Implement this function"""
+        transform = "skewY({})".format(y)
+        current_transform = self.root.get("transform", "")
+        if current_transform:
+            transform = current_transform + " " + transform
+        self.root.set("transform", transform)
 
     def scale(self, x=0, y=None):
         """Scale element separately across the two axes x and y.
@@ -115,19 +126,29 @@ class FigureElement(object):
             y-axis scaling factor. To scale down y < 1, scale up y > 1.
 
         """
-        self.moveto(0, 0, x, y)
-        return self
+        """TODO: Implement this function"""
+        if y is None:
+            y = x
+        
+        transform = "scale({},{})".format(x, y)
+        current_transform = self.root.get("transform", "")
+        if current_transform:
+            transform = current_transform + " " + transform
+        self.root.set("transform", transform)
 
     def __getitem__(self, i):
-        return FigureElement(self.root.getchildren()[i])
+        """TODO: Implement this function"""
+        return FigureElement(self.root[i])
 
     def copy(self):
         """Make a copy of the element"""
-        return deepcopy(self.root)
+        """TODO: Implement this function"""
+        return FigureElement(deepcopy(self.root))
 
     def tostr(self):
         """String representation of the element"""
-        return etree.tostring(self.root, pretty_print=True)
+        """TODO: Implement this function"""
+        return etree.tostring(self.root, encoding='unicode')
 
     def find_id(self, element_id):
         """Find element by its id.
@@ -141,8 +162,11 @@ class FigureElement(object):
         -------
         FigureElement
             one of the children element with the given ID."""
-        find = etree.XPath("//*[@id=$id]")
-        return FigureElement(find(self.root, id=element_id)[0])
+        """TODO: Implement this function"""
+        found = self.root.find(".//*[@id='{}']".format(element_id))
+        if found is not None:
+            return FigureElement(found)
+        return None
 
 
 class TextElement(FigureElement):
